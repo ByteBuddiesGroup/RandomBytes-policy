@@ -55,10 +55,10 @@
 <p><strong>App:</strong> BlueTag: Spy Tags Detector (<code>com.bytebuddies.bluetag</code>)<br>
 <strong>Developer:</strong> ByteBuddies<br>
 <strong>Contact:</strong> <a href="mailto:group.byte.buddies@gmail.com">group.byte.buddies@gmail.com</a><br>
-<strong>Last updated:</strong> 2026-11-06</p>
+<strong>Last updated:</strong> 2026-12-27</p>
 <hr>
 <h2>Summary</h2>
-<p>BlueTag looks for nearby Bluetooth trackers (such as AirTag, SmartTag and Tile) that may be travelling with you, and helps you find them. It has no accounts and no ads, and we do not sell data. Tracker sightings and the places where they were seen are stored only on your phone. A small amount of data reaches Google Firebase: an app-configuration request that is always made, usage and crash diagnostics only if you turn them on, and feedback messages you choose to send. Map tiles for the sighting map are loaded from OpenStreetMap.</p>
+<p>BlueTag looks for nearby Bluetooth trackers (such as AirTag, SmartTag and Tile) that may be travelling with you, and helps you find them. It has no accounts and no ads, and we do not sell data. Tracker sightings and the places where they were seen are stored only on your phone. A small amount of data reaches Google Firebase: an app-configuration request and a push notification token that are always used, usage and crash diagnostics only if you turn them on, feedback messages you choose to send, and, for beta testers only, a one-way code that keeps tester access on one device. Map tiles for the sighting map are loaded from OpenStreetMap.</p>
 <hr>
 <h2>1. What the app does</h2>
 <p>BlueTag scans for Bluetooth Low Energy advertisements from known tracker types. It flags trackers that keep appearing near you in different places, and offers a hot/cold proximity finder to locate them physically. Scans run when you start them. If you turn on automatic checks, a short scan also runs about every 15 minutes while the app is closed. An optional ongoing scan you start in the app runs as a foreground service with a visible notification you can stop at any time.</p>
@@ -87,7 +87,7 @@
 </tr>
 <tr>
 <td><strong>Beta tester email</strong></td>
-<td>If you enter the email your tester invite was sent to, it is checked on the device against a list delivered by Remote Config. The email is never uploaded.</td>
+<td>If you enter the email your tester invite was sent to, it is checked on the device against a list delivered by Remote Config. If you open BlueTag from a link in our invitation email, the app fills the address in for you. The email is never uploaded; section 4.7 explains the one-way code that is.</td>
 </tr>
 </tbody>
 </table>
@@ -112,13 +112,17 @@
 </ul>
 <p>Turning the setting off stops collection and deletes crash reports that have not been sent yet.</p>
 <h3>4.3 Feedback you send</h3>
-<p>If you send feedback from the app, your message is stored in Google Cloud Firestore together with where it was sent from in the app, the app package and version, and the time. No name, email, device identifier or location is attached. Do not include personal information in your message unless you want us to have it.</p>
+<p>If you send feedback from the app, your message is stored in Google Cloud Firestore together with where it was sent from in the app, the app package and version, and the time. This includes your answers if you respond to a request for feedback shown in the app. No name, email, unique device identifier or location is attached. Do not include personal information in your message unless you want us to have it.</p>
+<p>In pre-release versions, a bug report can also include technical details: phone manufacturer and model, Android version, and whether notifications, the battery exemption and automatic scans are on and working. A checkbox in the report form lets you leave them out.</p>
 <h3>4.4 Sighting map tiles</h3>
 <p>When you open a sighting map, map images are downloaded from OpenStreetMap tile servers. These requests reveal your IP address and the map area being viewed to the tile provider, but not tracker identities. Map tiles may be cached on your phone.</p>
 <h3>4.5 Subscriptions</h3>
 <p>Purchases are processed by Google Play. We do not receive your payment details. The app checks with Google Play whether your subscription is active.</p>
 <h3>4.6 Notifications</h3>
-<p>Tracker alerts are local notifications generated on your phone. BlueTag does not use push notifications.</p>
+<p>Tracker alerts are local notifications generated on your phone. They are not sent through a server.</p>
+<p>BlueTag also uses Firebase Cloud Messaging to deliver app news and beta reminders. For this, Google assigns this installation of the app a registration token. Tracker sightings, locations and your tester email are not sent with it. You can turn these messages off in the app under Settings → App news &amp; beta reminders, without affecting tracker alerts.</p>
+<h3>4.7 Beta tester access (testers only)</h3>
+<p>Tester access works on one device at a time. If you unlock access with your tester email, BlueTag signs in to Firebase Authentication anonymously, which creates a random user ID, and stores that ID in Google Cloud Firestore with the time and a one-way code (hash) calculated from your email. The email itself is not sent, and the code cannot be turned back into it. BlueTag checks this record again later to see whether access has moved to another device. If you do not use tester access, none of this happens.</p>
 <hr>
 <h2>5. Third-party services</h2>
 <table>
@@ -133,7 +137,7 @@
 <tr>
 <td><strong>Firebase Remote Config</strong></td>
 <td>App configuration and beta tester list</td>
-<td rowspan="4"><a href="https://firebase.google.com/support/privacy">Firebase privacy</a> and <a href="https://policies.google.com/privacy">Google Privacy Policy</a></td>
+<td rowspan="6"><a href="https://firebase.google.com/support/privacy">Firebase privacy</a> and <a href="https://policies.google.com/privacy">Google Privacy Policy</a></td>
 </tr>
 <tr>
 <td><strong>Firebase Analytics</strong></td>
@@ -145,7 +149,15 @@
 </tr>
 <tr>
 <td><strong>Cloud Firestore</strong></td>
-<td>Stores feedback messages you send</td>
+<td>Stores feedback messages you send and, for beta testers, which device has access</td>
+</tr>
+<tr>
+<td><strong>Firebase Authentication</strong></td>
+<td>Anonymous sign-in, only for beta testers</td>
+</tr>
+<tr>
+<td><strong>Firebase Cloud Messaging</strong></td>
+<td>App news and beta reminders</td>
 </tr>
 <tr>
 <td><strong>Google Play Billing</strong></td>
@@ -192,7 +204,11 @@
 </tr>
 <tr>
 <td><code>POST_NOTIFICATIONS</code></td>
-<td>Alert you when a tracker may be following you</td>
+<td>Alert you when a tracker may be following you, and show app news you can turn off</td>
+</tr>
+<tr>
+<td><code>SCHEDULE_EXACT_ALARM</code> (Android 12 and 12L), <code>RECEIVE_BOOT_COMPLETED</code></td>
+<td>Run automatic checks on time and resume them after the phone restarts</td>
 </tr>
 <tr>
 <td><code>VIBRATE</code></td>
@@ -212,8 +228,9 @@
 <h2>7. Data retention and deletion</h2>
 <ul>
 <li><strong>On-device data</strong> is kept until you clear it in the app, clear the app's storage, or uninstall BlueTag. Exported files must be deleted separately.</li>
-<li><strong>Firebase data</strong> (Remote Config, Analytics, Crashlytics) is kept according to Firebase's retention periods.</li>
+<li><strong>Firebase data</strong> (Remote Config, Cloud Messaging, Analytics, Crashlytics) is kept according to Firebase's retention periods.</li>
 <li><strong>Feedback messages</strong> are kept until we delete them. Because no identity is attached, email us the text and approximate date of your message to request deletion.</li>
+<li><strong>Beta tester access records</strong> are kept until we delete them. To request deletion, email us from the address you used to unlock access. Deleting the record does not stop the app from creating a new one while you still use tester access on a device.</li>
 </ul>
 <hr>
 <h2>8. Security</h2>
