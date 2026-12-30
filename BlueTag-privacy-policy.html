@@ -55,10 +55,10 @@
 <p><strong>App:</strong> BlueTag: Spy Tags Detector (<code>com.bytebuddies.bluetag</code>)<br>
 <strong>Developer:</strong> ByteBuddies<br>
 <strong>Contact:</strong> <a href="mailto:group.byte.buddies@gmail.com">group.byte.buddies@gmail.com</a><br>
-<strong>Last updated:</strong> 2026-12-27</p>
+<strong>Last updated:</strong> 2026-12-30</p>
 <hr>
 <h2>Summary</h2>
-<p>BlueTag looks for nearby Bluetooth trackers (such as AirTag, SmartTag and Tile) that may be travelling with you, and helps you find them. It has no accounts and no ads, and we do not sell data. Tracker sightings and the places where they were seen are stored only on your phone. A small amount of data reaches Google Firebase: an app-configuration request and a push notification token that are always used, usage and crash diagnostics only if you turn them on, feedback messages you choose to send, and, for beta testers only, a one-way code that keeps tester access on one device. Map tiles for the sighting map are loaded from OpenStreetMap.</p>
+<p>BlueTag looks for nearby Bluetooth trackers (such as AirTag, SmartTag and Tile) that may be travelling with you, and helps you find them. It has no accounts and no ads, and we do not sell data. Tracker sightings and the places where they were seen are stored only on your phone. A small amount of data reaches Google Firebase: an app-configuration request and a push notification token that are always used, usage and crash diagnostics that you can turn off in Settings, feedback messages you choose to send, and, for beta testers only, a one-way code that keeps tester access on one device. Map tiles for the sighting map are loaded from OpenStreetMap.</p>
 <hr>
 <h2>1. What the app does</h2>
 <p>BlueTag scans for Bluetooth Low Energy advertisements from known tracker types. It flags trackers that keep appearing near you in different places, and offers a hot/cold proximity finder to locate them physically. Scans run when you start them. If you turn on automatic checks, a short scan also runs about every 15 minutes while the app is closed. An optional ongoing scan you start in the app runs as a foreground service with a visible notification you can stop at any time.</p>
@@ -104,10 +104,10 @@
 <h2>4. Data that leaves your device</h2>
 <h3>4.1 Firebase Remote Config (always on)</h3>
 <p>When the app starts, it downloads configuration values from Google Firebase, such as feature switches and the beta tester list. This request uses a Firebase installation ID (a random identifier for this installation of the app) and includes basic information such as app version, Android version, language and country. Like any internet request, it also reveals your IP address to Google.</p>
-<h3>4.2 Usage and crash diagnostics (off by default)</h3>
-<p>The setting "Share usage and crash diagnostics" is <strong>off</strong> by default. Only if you turn it on, BlueTag enables:</p>
+<h3>4.2 Usage and crash diagnostics (you can turn this off)</h3>
+<p>The setting "Share usage and crash diagnostics" is <strong>on</strong> by default if you first installed BlueTag in version 1.0.1 or later, and a notice during setup tells you so. If you completed setup in an earlier version, it stays <strong>off</strong> unless you turn it on. You can change it at any time in Settings. While it is on, BlueTag uses:</p>
 <ul>
-<li><strong>Firebase Analytics:</strong> screen views and app interaction events, with device and app information, approximate country, and the Android Advertising ID. The Advertising ID is used only for analytics, not for showing ads.</li>
+<li><strong>Firebase Analytics:</strong> screen views and app interaction events, such as finishing setup, turning automatic checks on or off, opening the subscription screen, or a tracker alert being shown, with a random app installation ID, device and app information, and approximate country. These events do not say which tracker was found or where. Version 1.0.1 and later do not collect the Android Advertising ID; earlier versions collect it if the setting is on, only for analytics and not for showing ads.</li>
 <li><strong>Firebase Crashlytics:</strong> crash reports and diagnostics, such as stack traces, device model and Android version.</li>
 </ul>
 <p>Turning the setting off stops collection and deletes crash reports that have not been sent yet.</p>
@@ -141,11 +141,11 @@
 </tr>
 <tr>
 <td><strong>Firebase Analytics</strong></td>
-<td>Usage statistics, only if you opt in</td>
+<td>Usage statistics, unless you turn them off</td>
 </tr>
 <tr>
 <td><strong>Firebase Crashlytics</strong></td>
-<td>Crash reports, only if you opt in</td>
+<td>Crash reports, unless you turn them off</td>
 </tr>
 <tr>
 <td><strong>Cloud Firestore</strong></td>
